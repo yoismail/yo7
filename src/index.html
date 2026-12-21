@@ -15124,10 +15124,12 @@
                             <div class="admin-order-detail-card">
                                 <h3>Items ordered</h3>
                                 <table class="admin-order-items-table" id="aodItemsTable"><tbody></tbody></table>
+                                <div id="aodWeightRow" style="display:none; font-size:12px; color:var(--text-muted); margin-top:8px;">Total weight: <span id="aodWeight" style="font-weight:600; color:var(--heading);"></span></div>
                                 <div style="margin-top:14px;">
                                     <div class="admin-order-totals-row"><span>Subtotal</span><span id="aodSubtotal"></span></div>
                                     <div class="admin-order-totals-row"><span>Delivery fee</span><span id="aodDeliveryFee"></span></div>
                                     <div class="admin-order-totals-row" id="aodDiscountRow" style="display:none;"><span>Discount</span><span id="aodDiscount"></span></div>
+                                    <div id="aodDiscountReasonRow" style="display:none; font-size:11.5px; color:var(--text-muted); margin:-2px 0 4px; text-align:right;"><span id="aodDiscountReason"></span></div>
                                     <div class="admin-order-totals-row grand"><span>Total paid</span><span id="aodTotal"></span></div>
                                 </div>
                             </div>
@@ -17976,7 +17978,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-11-24.2';
+        const BUILD_VERSION = '2026-12-21.1';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -27042,6 +27044,19 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             }
             const profilesById = await fetchProfilesByIds([order.user_id]);
             order.profiles = profilesById[order.user_id] || null;
+            // order.discount_code is already the raw code text (denormalized
+            // onto the order at checkout, see finalize_order_from_pending()),
+            // enough on its own to answer "why was this discounted" - this
+            // extra lookup just adds the code's own human-readable name
+            // (e.g. "Welcome 10% off") when one was set, a nicer reason than
+            // the bare code alone. Never blocks the rest of this page on
+            // failure, a missing/deleted discount_codes row just means the
+            // name half is skipped.
+            let discountCodeRow = null;
+            if (order.discount_id) {
+                const { data: dcData } = await supabaseClient.from('discount_codes').select('code, name').eq('id', order.discount_id).maybeSingle();
+                discountCodeRow = dcData || null;
+            }
             currentAdminOrder = order;
             const orderNumber = order.order_number || ('YO7-' + order.id.slice(0, 8).toUpperCase());
             const orderCreatedAt = new Date(order.created_at);
@@ -27085,13 +27100,36 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
         <td class="line-total">${gbp((i.price || 0) * i.qty)}</td>
     </tr>`;
             }).join('');
+            // Same calculation cartTotalWeight() does for the live cart -
+            // order.items carries the exact same {weight, qty} shape
+            // addToCart() put there in the first place. Hidden entirely
+            // (rather than showing "0kg") whenever nothing in the order has
+            // a recorded weight, same reasoning cartTotalWeight() itself
+            // already documents.
+            const totalWeight = Math.round(items.reduce((sum, i) => sum + (typeof i.weight === 'number' ? i.weight * i.qty : 0), 0) * 100) / 100;
+            const weightRow = document.getElementById('aodWeightRow');
+            if (totalWeight > 0) {
+                weightRow.style.display = 'block';
+                document.getElementById('aodWeight').textContent = `${totalWeight}kg`;
+            } else {
+                weightRow.style.display = 'none';
+            }
             document.getElementById('aodSubtotal').textContent = gbp(order.subtotal || 0);
             document.getElementById('aodDeliveryFee').textContent = order.delivery_fee ? gbp(order.delivery_fee) : 'Free';
+            const discountReasonRow = document.getElementById('aodDiscountReasonRow');
             if (order.discount) {
                 document.getElementById('aodDiscountRow').style.display = 'flex';
                 document.getElementById('aodDiscount').textContent = '−' + gbp(order.discount);
+                const code = order.discount_code || discountCodeRow?.code || '';
+                if (code) {
+                    discountReasonRow.style.display = 'block';
+                    document.getElementById('aodDiscountReason').textContent = discountCodeRow?.name ? `${code} · ${discountCodeRow.name}` : code;
+                } else {
+                    discountReasonRow.style.display = 'none';
+                }
             } else {
                 document.getElementById('aodDiscountRow').style.display = 'none';
+                discountReasonRow.style.display = 'none';
             }
             document.getElementById('aodTotal').textContent = gbp(order.total);
             populateAdminOrderStatusSelect(order.status || 'placed');
