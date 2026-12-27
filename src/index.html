@@ -1235,12 +1235,12 @@
             opacity: 1;
             background: rgba(144, 184, 0, 0.1);
         }
-
-        .nav-links a.nav-link-active {
-            opacity: 1;
-            color: var(--aubergine);
-            background: rgba(144, 184, 0, 0.18);
-        }
+        /* No current-page highlight by request - updateActiveNavLink()
+           still toggles .nav-link-active on whichever link matches the
+           route (it also drives the homepage launch banner, so the
+           function itself stays), the class just carries no styling of
+           its own any more, so every link looks the same whether it's
+           the current page or not. */
 
         .nav-right {
             display: flex;
@@ -17990,7 +17990,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-27.3';
+        const BUILD_VERSION = '2026-12-27.4';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
