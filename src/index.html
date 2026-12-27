@@ -191,8 +191,14 @@
            hero overlay) already use --aubergine/--cream directly and are left
            untouched on purpose — they stay the same dark green in both themes. */
         [data-theme="dark"] {
-            --page-bg: #0E1A08;
-            --card-bg: #17240E;
+            /* Warm charcoal, not dark green - sampled directly from the
+               reference palette's own background/card/section tones
+               (pixel-averaged from screenshots: background clustered
+               around #181818-#282820, cards a shade lighter around
+               #282820-#303030), replacing what used to just be a darker
+               tint of the light theme's own aubergine green. */
+            --page-bg: #1A1914;
+            --card-bg: #262620;
             --ink: #E9E6DA;
             --heading: #F3F1E6;
             --heading-mid: #B9CC8E;
@@ -202,11 +208,19 @@
             --text-body: #E3DDD2;
             --thumb-grad-1: #2A2015;
             --thumb-grad-2: #201810;
-            --section-alt-bg: #14210D;
+            --section-alt-bg: #201F19;
             --border-rgb: 250, 249, 242;
             --warn-text: #E8B98A;
             --hero-watermark-op: 0.16;
-            --neutral-track: #2c2618;
+            --neutral-track: #332E22;
+            /* --chartreuse/-rich already pixel-matched the reference's own
+               card-title/mid-accent green closely enough to leave alone -
+               only the brighter hero-scale lime (used for big display
+               headings) read meaningfully lighter in the reference than
+               this site's own fixed --chartreuse-soft, which was tuned
+               for the light theme's cream background, not this charcoal
+               one. */
+            --chartreuse-soft: #D6F478;
         }
 
         * {
@@ -17978,7 +17992,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-21.1';
+        const BUILD_VERSION = '2026-12-27.1';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
