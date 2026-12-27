@@ -4424,8 +4424,15 @@
         @media (prefers-reduced-motion: reduce) { .toh-package-card, .toh-package-card:hover { transition: none; transform: none; } }
         /* Head gets its own tinted panel, same --section-alt-bg split
            .dish-builder-header already uses against .dish-builder-panel's
-           body. */
-        .toh-package-head { position: relative; background: var(--section-alt-bg); padding: 22px 24px 18px; overflow: hidden; }
+           body. min-height (tuned for a 2-line title plus a 2-line
+           tagline, the longest realistic combination) keeps every card
+           in a row the same head height regardless of how long its own
+           title/tagline happens to be - without it, a card whose title
+           wraps to two lines pushes its own item list down relative to
+           its neighbours, reported as "not properly spaced". Centered
+           vertically so a short single-line title doesn't just leave a
+           gap at the bottom of its own head instead. */
+        .toh-package-head { position: relative; background: var(--section-alt-bg); padding: 22px 24px 18px; overflow: hidden; min-height: 132px; display: flex; flex-direction: column; justify-content: center; }
         .toh-package-card h3 { position: relative; font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--heading); margin-bottom: 6px; padding-right: 20px; }
         .toh-package-tagline { position: relative; color: var(--text-muted); font-size: 13.5px; margin-bottom: 0; }
         .toh-package-body { position: relative; padding: 18px 24px 24px; display: flex; flex-direction: column; flex: 1; }
@@ -17983,7 +17990,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-27.2';
+        const BUILD_VERSION = '2026-12-27.3';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
