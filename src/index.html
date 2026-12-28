@@ -4577,13 +4577,18 @@
         /* Large, faint, decorative only - matches .chat-modal-watermark's
            own positioning logic. .shop-header already has overflow:hidden
            and gives its own .wrap a higher z-index, so this just needs to
-           sit behind that, no extra stacking rules of its own required. */
+           sit behind that, no extra stacking rules of its own required.
+           opacity uses the same --hero-watermark-op every other hero/
+           footer watermark on the site reads (0.24 light / 0.16 dark) -
+           it used to be a flat 0.05 of its own, far fainter than every
+           other page's watermark and dead to theme changes, reported as
+           not matching the rest of the site. */
         .toh-hero-watermark {
             position: absolute;
             top: -15%; right: 2%;
             width: 32%; height: auto;
             color: var(--ink);
-            opacity: 0.05;
+            opacity: var(--hero-watermark-op);
             pointer-events: none;
         }
         @media (max-width: 700px) {
@@ -17990,7 +17995,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-27.4';
+        const BUILD_VERSION = '2026-12-28.1';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
