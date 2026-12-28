@@ -126,19 +126,22 @@
          that doesn't need to be in the critical path. preload+onload fetches
          it with the same high priority but doesn't hold up rendering: text
          paints immediately in the fallback font from the CSS var() stack
-         (--display/--body) and swaps to Poppins the moment it arrives,
-         which is what display=swap already does even when render-blocking,
-         so this changes nothing about the visual result, only removes the
-         wait beforehand. <noscript> covers the no-JS case. Lato, plain
+         (--display/--body) and swaps to Fraunces/Poppins the moment it
+         arrives, which is what display=swap already does even when
+         render-blocking, so this changes nothing about the visual result,
+         only removes the wait beforehand. <noscript> covers the no-JS
+         case. Fraunces (the four weights --display actually uses) was
+         added alongside the rest here rather than as a separate request,
+         so it's part of the same single round trip. Lato, plain
          Montserrat, and Montserrat Alternates (the site's previous
          typeface) are loaded alongside Poppins for possible future use -
          nothing in --display/--body references them, so there's no visual
          change from keeping them loaded, only extra font weight on every
          page load until something actually uses one. -->
     <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
         onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"></noscript>
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700;800&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"></noscript>
     <!-- Supabase and Stripe's own libraries moved to just before the main
          app script at the bottom of <body> (deliberate performance fix,
          see the note there) — neither is needed until the app script
@@ -174,7 +177,7 @@
             --page-bg: var(--cream);
             --border-rgb: 6, 59, 0;
             --warn-text: #7a4a26;
-            --display: 'Poppins', sans-serif;
+            --display: 'Fraunces', serif;
             --body: 'Poppins', sans-serif;
             /* The hero's logo watermark is a translucent colour overlay at a
                fixed opacity, tuned against a near-black canvas in dark mode
@@ -17987,7 +17990,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-28.3';
+        const BUILD_VERSION = '2026-12-28.4';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -20014,7 +20017,7 @@
             ctx.restore();
 
             // "Gift" / "Card" title (.toh-gift-card-face-title).
-            const fontStack = getComputedStyle(document.documentElement).getPropertyValue('--display').trim() || "'Poppins', sans-serif";
+            const fontStack = getComputedStyle(document.documentElement).getPropertyValue('--display').trim() || "'Fraunces', serif";
             ctx.fillStyle = '#063B00';
             ctx.font = `700 ${16 * scale}px ${fontStack}`;
             ctx.textBaseline = 'alphabetic';
