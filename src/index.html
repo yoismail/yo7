@@ -4574,26 +4574,14 @@
             background: none; border: none; padding: 0; color: var(--chartreuse-rich);
             font-family: var(--body); font-weight: 600; font-size: 13px; text-decoration: underline; cursor: pointer; flex-shrink: 0;
         }
-        /* Large, faint, decorative only - matches .chat-modal-watermark's
-           own positioning logic. .shop-header already has overflow:hidden
-           and gives its own .wrap a higher z-index, so this just needs to
-           sit behind that, no extra stacking rules of its own required.
-           opacity uses the same --hero-watermark-op every other hero/
-           footer watermark on the site reads (0.24 light / 0.16 dark) -
-           it used to be a flat 0.05 of its own, far fainter than every
-           other page's watermark and dead to theme changes, reported as
-           not matching the rest of the site. */
-        .toh-hero-watermark {
-            position: absolute;
-            top: -15%; right: 2%;
-            width: 32%; height: auto;
-            color: var(--ink);
-            opacity: var(--hero-watermark-op);
-            pointer-events: none;
-        }
-        @media (max-width: 700px) {
-            .toh-hero-watermark { width: 50%; top: -5%; right: -10%; }
-        }
+        /* This page's own brand mark (see the comment on the svg markup
+           itself) was given its own bigger, bespoke size/position/opacity
+           that ended up reading as inconsistent with how every other
+           .shop-header page (About, Shop, Contact, Delivery, ...) treats
+           its own corner icon - reported directly: this one should
+           reference that shared .shop-header-watermark treatment instead
+           of standing apart from it, so there's no bespoke rule left
+           here any more, just the shared class on the markup itself. */
 
         /* Shop by group (homepage) gets its own warm yellow treatment,
            scoped by ID so the group-detail page's .shop-section (which
@@ -14428,11 +14416,14 @@
                  would otherwise hide the inner "Y" stroke entirely since
                  both would read as the same flat colour at this low an
                  opacity. Outline-only needs no background colour to match
-                 at all. This page's own brand touch, distinct from the
-                 generic per-page icon every other .shop-header uses (see
-                 .shop-header-watermark elsewhere). aria-hidden since it
-                 carries no information a screen reader needs. -->
-            <svg class="toh-hero-watermark" viewBox="65 25 875 900" fill="none" aria-hidden="true">
+                 at all. This page's own brand touch (a distinct icon),
+                 but now sized/positioned via the shared
+                 .shop-header-watermark class every other .shop-header
+                 page already uses, instead of a bespoke bigger rule of
+                 its own that read as inconsistent with the rest of the
+                 site. aria-hidden since it carries no information a
+                 screen reader needs. -->
+            <svg class="shop-header-watermark" viewBox="65 25 875 900" fill="none" aria-hidden="true">
                 <path d="M 889.50,500.00 C 889.50,395.83 777.07,242.31 680.50,187.45 C 583.93,132.59 401.82,118.72 310.00,170.83 C 218.18,222.93 129.50,390.28 129.50,500.00 C 129.50,609.73 218.18,777.07 310.00,829.18 C 401.82,881.28 583.93,867.41 680.50,812.55 C 777.07,757.69 889.50,604.17 889.50,500.00 Z" stroke="currentColor" stroke-width="40" />
                 <path d="M 376.50 319.50 L 642.50 319.50 L 462.00 737.50" stroke="currentColor" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
@@ -17995,7 +17986,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-28.1';
+        const BUILD_VERSION = '2026-12-28.2';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
