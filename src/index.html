@@ -15017,7 +15017,7 @@
                 </div>
                 <div id="pushToggleHint" class="push-toggle-hint" style="display:none;"></div>
                 <div id="notifList" class="notif-list"></div>
-                <div class="order-history-empty" id="notifEmpty" style="display:none;">Nothing here yet. We'll let you know about order updates and anything else worth knowing.</div>
+                <div class="order-history-empty" id="notifEmpty" style="display:none;"><span class="empty-state-icon-badge"><svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Nothing here yet. We'll let you know about order updates and anything else worth knowing.</div>
             </div>
         </section>
     </div>
@@ -18144,7 +18144,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.17';
+        const BUILD_VERSION = '2027-01-01.18';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -26399,7 +26399,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             if (items.length === 0) {
                 list.innerHTML = '';
                 empty.style.display = 'block';
-                empty.innerHTML = "Nothing here yet. We'll let you know about order updates and anything else worth knowing.";
+                empty.innerHTML = '<span class="empty-state-icon-badge"><svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Nothing here yet. We\'ll let you know about order updates and anything else worth knowing.';
                 return;
             }
             empty.style.display = 'none';
