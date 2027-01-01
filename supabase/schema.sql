@@ -1429,13 +1429,13 @@ begin
         '<div style="font-family:''Montserrat Alternates'',Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;">' ||
         '<div style="text-align:center;margin-bottom:14px;"><img src="https://yo7foods.co.uk/apple-touch-icon.png" width="52" height="52" alt="YO7 Foods" style="display:block;margin:0 auto;border-radius:50%;"></div>' ||
         '<h2 style="color:#063B00;">You''re on the list</h2>' ||
-        '<p>Thanks for your interest in YO7 Foods. We''re officially launching in Suffolk &amp; Essex in January 2027, bringing the premium African and Caribbean staples you love directly to East Anglia.</p>' ||
+        '<p>Thanks for your interest in YO7 Foods. We''re officially launching in Suffolk &amp; Essex in April 2027, bringing the premium African and Caribbean staples you love directly to East Anglia.</p>' ||
         '<p>We''ll email you the moment we launch, along with your 10% off code for your first order.</p>' ||
         '<p style="color:#999;font-size:12px;">YO7 Foods &middot; 7 Lancaster Road, Ipswich, IP4 2NY</p>' ||
         '</div>',
       'text',
         'You''re on the list' || E'\n\n' ||
-        'Thanks for your interest in YO7 Foods. We''re officially launching in Suffolk & Essex in January 2027, bringing the premium African and Caribbean staples you love directly to East Anglia.' || E'\n\n' ||
+        'Thanks for your interest in YO7 Foods. We''re officially launching in Suffolk & Essex in April 2027, bringing the premium African and Caribbean staples you love directly to East Anglia.' || E'\n\n' ||
         'We''ll email you the moment we launch, along with your 10% off code for your first order.' || E'\n\n' ||
         'YO7 Foods · 7 Lancaster Road, Ipswich, IP4 2NY'
     )
