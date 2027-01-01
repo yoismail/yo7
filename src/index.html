@@ -8023,7 +8023,10 @@
             background: var(--card-bg);
             border: 1px solid rgba(var(--border-rgb), 0.1);
             box-shadow: 0 2px 6px rgba(var(--border-rgb), 0.04), 0 16px 32px rgba(var(--border-rgb), 0.06);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            /* opacity added for the grid's own entrance reveal
+               (.cat-tile-reveal), same reasoning as .offer-card's own
+               transition comment. */
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s cubic-bezier(.16,.84,.44,1);
         }
         .journal-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(var(--border-rgb), 0.12); }
         .journal-card-thumb {
@@ -18165,7 +18168,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.32';
+        const BUILD_VERSION = '2027-01-01.33';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -22953,12 +22956,12 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 return `<p>${escapeHtml(lines.join(' '))}</p>`;
             }).join('');
         }
-        function journalCardHTML(post) {
+        function journalCardHTML(post, i) {
             const thumb = post.cover_image
                 ? `<img src="${escapeHtml(post.cover_image)}" alt="${escapeHtml(post.title)}" loading="lazy" decoding="async">`
                 : `<span class="thumb-placeholder-emoji">${DEFAULT_ITEM_ICON_SVG}</span>`;
             return `
-    <a class="journal-card" href="#/blog/${encodeURIComponent(post.slug)}">
+    <a class="journal-card cat-tile-reveal" style="transition-delay:${(((i || 0) % 6) * 0.05).toFixed(2)}s" href="#/blog/${encodeURIComponent(post.slug)}">
       <div class="journal-card-thumb">
         ${post.category ? `<span class="journal-card-category">${escapeHtml(journalCategoryLabel(post.category))}</span>` : ''}
         ${thumb}
@@ -23010,7 +23013,8 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 empty.style.display = 'block';
             } else {
                 empty.style.display = 'none';
-                grid.innerHTML = posts.map(p => journalCardHTML(p)).join('');
+                grid.innerHTML = posts.map((p, i) => journalCardHTML(p, i)).join('');
+                observeContainerReveals(grid, '.cat-tile-reveal');
             }
             renderJournalAdminPanel();
         }
@@ -23152,7 +23156,9 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             const relatedSection = document.getElementById('journalRelatedSection');
             if (related.length > 0) {
                 relatedSection.style.display = '';
-                document.getElementById('journalRelatedGrid').innerHTML = related.map(p => journalCardHTML(p)).join('');
+                const relatedGrid = document.getElementById('journalRelatedGrid');
+                relatedGrid.innerHTML = related.map((p, i) => journalCardHTML(p, i)).join('');
+                observeContainerReveals(relatedGrid, '.cat-tile-reveal');
             } else {
                 relatedSection.style.display = 'none';
             }
