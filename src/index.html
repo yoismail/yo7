@@ -7611,13 +7611,19 @@
         .cat-flat-scroll { gap: 18px; padding: 4px 2px 10px; }
         /* Editorial tile, not a product card: full-bleed photo with the
            name/count overlaid on a scrim rather than a separate white body
-           underneath — taller (3/4, not square) and sharp-cornered with a
-           single colour-block accent edge, deliberately unlike every
-           square, white-bodied card everywhere else on the homepage
-           (product cards, best sellers, new arrivals, offers). */
+           underneath, sharp-cornered with a single colour-block accent
+           edge, deliberately unlike every square, white-bodied card
+           everywhere else on the homepage (product cards, best sellers,
+           new arrivals, offers). Square (1/1), not the original taller
+           3/4 - reported directly as still too tall once this became a
+           wrapping grid rather than a horizontal strip (a narrower,
+           taller tile reads fine in a strip, not in a grid row), matching
+           mobile's own square ratio (previously a mobile-only override,
+           see .group-card's comment for the same reasoning) now at every
+           width instead of just under 900px. */
         .cat-flat-card {
             flex: 0 0 220px; max-width: 220px;
-            aspect-ratio: 3/4;
+            aspect-ratio: 1/1;
             scroll-snap-align: start;
             position: relative;
             display: block;
@@ -7740,22 +7746,6 @@
             .best-sellers-section .swipe-hint {
                 display: none;
             }
-        }
-
-        @media (max-width: 900px) {
-            /* Reported directly: still too tall on mobile even after the
-               sub-category drill-down cards got fixed - a different
-               component (this is the homepage's own Shop by category
-               grid, .cat-flat-card, not .group-card), same symptom. 2/3
-               made sense back when this was a horizontal scroll strip (a
-               narrower, taller tile reads better in a strip), but once it
-               became a wrapping 2-column grid (see
-               .product-grid.cat-flat-scroll's own comment) that ratio just
-               made every tile an elongated column. Matches .group-card's
-               own mobile-only square ratio instead (see that rule's
-               comment), the same reference the report pointed at - desktop
-               keeps the taller 3/4 from the base rule above, unaffected. */
-            .cat-flat-card { flex-basis: 168px; max-width: 168px; aspect-ratio: 1 / 1; }
         }
 
         .cat-nav-strip:active {
@@ -18167,7 +18157,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.25';
+        const BUILD_VERSION = '2027-01-01.26';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
