@@ -481,16 +481,28 @@
             z-index: 100;
             background: #FFFFFF;
             border-bottom: 1px solid rgba(44, 28, 16, 0.08);
-            transition: box-shadow 0.25s ease;
+            transition: box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease;
         }
-        /* Solid white, same in both themes (this bar has never changed with
-           theme, see .shop-header/.hero for the same "always light chrome"
-           convention) — a translucent/blurred fill let dark-mode page
-           content show through while scrolling, which read as washed out
-           rather than glassy, so it stays a flat opaque fill instead. */
+        /* Used to be fixed white in both themes (its own old comment cited
+           .shop-header/.hero as the same "always light chrome" convention,
+           but both of those had already picked up dark-mode overrides of
+           their own by the time this was checked, leaving the nav as the
+           one piece of chrome still stranded bright white against a dark
+           page, reported directly as part of the same sweep). Flat opaque
+           fill either way though, not translucent/blurred - that let
+           dark-mode page content show through while scrolling, which read
+           as washed out rather than glassy. */
+        [data-theme="dark"] #mainNav {
+            background: var(--card-bg);
+            border-bottom-color: rgba(var(--border-rgb), 0.1);
+        }
         #mainNav.nav-solid,
         #mainNav:has(.mobile-menu.open) {
             box-shadow: 0 1px 2px rgba(44, 28, 16, 0.05), 0 16px 32px rgba(44, 28, 16, 0.09);
+        }
+        [data-theme="dark"] #mainNav.nav-solid,
+        [data-theme="dark"] #mainNav:has(.mobile-menu.open) {
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 16px 32px rgba(0, 0, 0, 0.3);
         }
 
         body { padding-top: 0; }
@@ -1010,6 +1022,7 @@
             text-decoration: none;
             color: #2C1C10;
         }
+        [data-theme="dark"] .nav-mark { color: var(--ink); }
 
         .nav-mark svg {
             width: 29px;
@@ -1099,10 +1112,18 @@
             box-sizing: border-box;
             transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         }
+        [data-theme="dark"] .nav-search {
+            background: rgba(var(--border-rgb), 0.05);
+            border-color: rgba(var(--border-rgb), 0.18);
+        }
 
         .nav-search:hover:not(:focus-within) {
             border-color: rgba(44, 28, 16, 0.28);
             background: rgba(44, 28, 16, 0.06);
+        }
+        [data-theme="dark"] .nav-search:hover:not(:focus-within) {
+            border-color: rgba(var(--border-rgb), 0.3);
+            background: rgba(var(--border-rgb), 0.08);
         }
 
         /* A solid, always-on chartreuse border read as a permanent glow
@@ -1114,6 +1135,9 @@
             background: rgba(44, 28, 16, 0.07);
             box-shadow: 0 0 0 3px rgba(144, 184, 0, 0.16);
         }
+        [data-theme="dark"] .nav-search:focus-within {
+            background: rgba(var(--border-rgb), 0.09);
+        }
 
         .nav-search svg {
             width: 15px;
@@ -1122,6 +1146,7 @@
             flex-shrink: 0;
             color: #2C1C10;
         }
+        [data-theme="dark"] .nav-search svg { color: var(--ink); }
 
         .nav-search input {
             all: unset;
@@ -1131,10 +1156,12 @@
             font-size: 16px;
             color: #2C1C10;
         }
+        [data-theme="dark"] .nav-search input { color: var(--ink); }
 
         .nav-search input::placeholder {
             color: rgba(44, 28, 16, 0.5);
         }
+        [data-theme="dark"] .nav-search input::placeholder { color: rgba(var(--border-rgb), 0.5); }
 
         .search-wrap { position: relative; flex: 1; min-width: 0; max-width: 340px; }
         .search-wrap .nav-search { max-width: none; }
@@ -1230,6 +1257,7 @@
             padding: 8px 10px;
             border-radius: 999px;
         }
+        [data-theme="dark"] .nav-links a { color: var(--ink); }
 
         .nav-links a:hover {
             opacity: 1;
@@ -1269,6 +1297,7 @@
             transition: transform 0.2s ease;
             text-decoration: none;
         }
+        [data-theme="dark"] .icon-btn { color: var(--ink); }
 
         .icon-btn:hover {
             transform: translateY(-2px);
@@ -1353,10 +1382,15 @@
            switch: a pill track plus a knob that carries both icons and
            crossfades/rotates between them as it slides, rather than the
            track and knob needing to independently agree on two fixed icon
-           positions. The nav bar itself stays the same fixed light colour
-           in both themes (see the DARK MODE comment further up), so the
-           switch's own dark-mode colouring is tuned to read against that
-           permanently-light bar, not against a dark page background. */
+           positions. The nav bar used to stay a fixed light colour in both
+           themes, so the switch's own dark-mode colouring was tuned to read
+           against that permanently-light bar. #mainNav now flips dark too
+           (see its own rule), and the track's dark aubergine-deep fill plus
+           its lighter aubergine-mid border still read as a distinct pill
+           against the new dark bar, so no further retuning was needed here.
+           The knob itself stays the same light cream in both themes either
+           way, matching a real light switch's knob never changing colour
+           regardless of which way it's flipped. */
         /* Sized to match the 38px .icon-btn tile every other control in
            .nav-right now uses - previously matched to .nav-cart-btn's own
            34px, but that was itself an inconsistent outlier (see
@@ -1482,15 +1516,17 @@
             justify-content: center;
             padding: 0 4px;
             /* White, not the dark aubergine this used before the cart
-               button itself became solid yellow (see .nav-cart-btn) — a
+               button itself became solid yellow (see .nav-cart-btn), a
                near-black ring around a green badge sitting on bright
                yellow read as a harsh outline rather than blending in.
-               White matches the nav bar's own fixed background (#mainNav
-               never changes with theme), so it reads as a clean cutout
-               instead, same idea as .float-cart-badge's border already
-               matching the page behind it. */
+               White matches the nav bar's own background, so it reads as
+               a clean cutout instead, same idea as .float-cart-badge's
+               border already matching the page behind it. #mainNav now
+               flips dark in dark mode (see its own rule), so this follows
+               it to keep matching. */
             border: 2px solid #FFFFFF;
         }
+        [data-theme="dark"] .cart-badge { border-color: var(--card-bg); }
 
         .cart-badge.zero {
             display: none;
@@ -3070,19 +3106,27 @@
             position: relative;
             padding: 100px 0;
             /* Same treatment language as the hero above it — a corner
-               glow in var(--chartreuse-rich) over the same fixed cream
-               surface the hero/footer/newsletter card already share (no
-               dark-mode variant, var(--cream) itself never flips).
-               Bottom-left corner again on purpose: a repeating motif
-               reads as one deliberate system rather than a one-off
-               flourish. (Used to also carry a dot-grain texture like the
-               hero; removed for now alongside it.) */
+               glow in var(--chartreuse-rich) over the same cream surface
+               the hero used to share before it got its own dark-mode
+               override below; this section was missed at the time and
+               stayed a fixed light band sandwiched between dark sections,
+               reported directly. Bottom-left corner again on purpose: a
+               repeating motif reads as one deliberate system rather than
+               a one-off flourish. (Used to also carry a dot-grain texture
+               like the hero; removed for now alongside it.) */
             background:
                 radial-gradient(ellipse 70% 60% at 6% 108%, rgba(114, 148, 0, 0.14) 0%, transparent 65%),
                 var(--cream);
             overflow: hidden;
             text-align: center;
         }
+        [data-theme="dark"] .story {
+            background:
+                radial-gradient(ellipse 70% 60% at 6% 108%, rgba(166, 204, 46, 0.16) 0%, transparent 65%),
+                var(--page-bg);
+        }
+        [data-theme="dark"] .story h2 { color: var(--heading); }
+        [data-theme="dark"] .story p { color: var(--text-muted); }
 
         .story-watermark {
             position: absolute;
@@ -3949,7 +3993,12 @@
             padding: 11px; font-family: var(--display); font-weight: 700; font-size: 13.5px; cursor: pointer;
         }
 
-        .build-bundle-promo { position: relative; background: var(--cream); padding: 48px 0; overflow: hidden; }
+        /* background uses --section-alt-bg directly (the same convention
+           its very next sibling .whatsapp-list-section already uses)
+           rather than the fixed --cream this used to carry, which stayed
+           a light band in dark mode with no theme handling at all,
+           reported directly. */
+        .build-bundle-promo { position: relative; background: var(--section-alt-bg); padding: 48px 0; overflow: hidden; }
         /* Same oversized-glyph-behind-the-content language as
            .combo-ticket-watermark and the footer newsletter cards, reusing
            the checklist icon from the Build a Dish page's own empty
@@ -3960,6 +4009,7 @@
             opacity: 0.05; color: #2C1C10;
             transform: rotate(8deg);
         }
+        [data-theme="dark"] .build-bundle-promo-watermark { color: var(--heading); }
         .build-bundle-promo-inner {
             position: relative; z-index: 1;
             display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
@@ -3976,7 +4026,9 @@
             font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3vw, 28px);
             color: #2C1C10; letter-spacing: -0.01em; margin: 4px 0 8px;
         }
+        [data-theme="dark"] .build-bundle-promo-inner h2 { color: var(--heading); }
         .build-bundle-promo-inner p { color: #6b5c4f; font-size: 14px; max-width: 46ch; }
+        [data-theme="dark"] .build-bundle-promo-inner p { color: var(--text-muted); }
         .build-bundle-promo-inner .btn { flex-shrink: 0; }
 
         .whatsapp-list-section { position: relative; background: var(--section-alt-bg); padding: 48px 0; overflow: hidden; }
@@ -10972,10 +11024,20 @@
         .pc-left h2 { font-family: var(--display); font-weight: 700; font-size: 22px; color: var(--heading); margin-bottom: 6px; }
         .pc-left p { font-size: 14px; color: var(--text-muted); margin-bottom: 18px; }
         .pc-input-row { display: flex; gap: 10px; }
+        /* background/color had never been set at all - this fell back to
+           the browser's plain white input box in dark mode, reported
+           directly. Same translucent-yellow-wash treatment
+           .newsletter-form input already uses (its background stays the
+           same tint in both themes, only the text colour needs a dark
+           override). */
         .pc-input-row input {
             flex: 1; padding: 13px 16px; border-radius: 12px; border: 1.5px solid rgba(var(--border-rgb), 0.16);
             font-family: var(--body); font-size: 16px; text-transform: uppercase;
+            background: rgba(225, 225, 0, 0.1); color: #2C1C10;
         }
+        .pc-input-row input::placeholder { color: rgba(44, 28, 16, 0.45); }
+        [data-theme="dark"] .pc-input-row input { color: var(--text-body); }
+        [data-theme="dark"] .pc-input-row input::placeholder { color: rgba(var(--border-rgb), 0.45); }
         .pc-input-row input:focus { outline: none; border-color: var(--chartreuse); }
         .pc-result { margin-top: 14px; font-family: var(--display); font-weight: 700; font-size: 14px; min-height: 20px; }
         .pc-result.yes { color: #5c6b1a; }
@@ -17987,7 +18049,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2026-12-28.3';
+        const BUILD_VERSION = '2027-01-01.1';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
