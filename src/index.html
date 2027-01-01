@@ -12159,6 +12159,14 @@
             .cat-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+            /* Still reported as too big once at 2 columns - 3/4 on a
+               narrow card reads as an elongated strip rather than a
+               clean tile. Square instead, mobile-only; desktop's wider
+               cards keep the original 3/4 since it doesn't have the
+               same problem there. */
+            .group-card {
+                aspect-ratio: 1 / 1;
+            }
 
             .product-grid {
                 gap: 14px;
@@ -18068,7 +18076,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.7';
+        const BUILD_VERSION = '2027-01-01.8';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
