@@ -3559,11 +3559,17 @@
             border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 1px 2px rgba(var(--border-rgb), 0.04);
-            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+            /* opacity added for the list's own entrance reveal (.reveal),
+               same reasoning as .offer-card's own transition comment. */
+            transition: box-shadow 0.25s ease, border-color 0.25s ease, opacity 0.3s cubic-bezier(.16,.84,.44,1);
         }
         .vacancy-card:hover { box-shadow: 0 10px 28px rgba(var(--border-rgb), 0.09); border-color: rgba(var(--border-rgb), 0.2); }
         .vacancy-card.is-open { border-color: rgba(144, 184, 0, 0.4); }
         .vacancy-card-closed { opacity: 0.7; }
+        /* .reveal.is-visible's own opacity:1 (2 classes) would otherwise
+           outrank the single-class rule above once a closed card finishes
+           revealing, undoing its dim. 3 classes here always wins. */
+        .vacancy-card-closed.reveal.is-visible { opacity: 0.7; }
         .vacancy-card-closed:hover { box-shadow: 0 1px 2px rgba(var(--border-rgb), 0.04); }
         .vacancy-card-head {
             width: 100%;
@@ -18159,7 +18165,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.31';
+        const BUILD_VERSION = '2027-01-01.32';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -31550,13 +31556,14 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             vacancies = data || [];
             const visible = canManage ? vacancies : vacancies.filter(v => vacancyIsEffectivelyOpen(v));
             if (!visible.length) { listEl.innerHTML = ''; emptyEl.style.display = ''; return; }
-            listEl.innerHTML = visible.map(v => vacancyCardHTML(v, canManage)).join('');
+            listEl.innerHTML = visible.map((v, i) => vacancyCardHTML(v, canManage, i)).join('');
+            observeContainerReveals(listEl, '.reveal');
         }
-        function vacancyCardHTML(v, canManage) {
+        function vacancyCardHTML(v, canManage, i) {
             const pills = vacancyMetaPillsHTML(v);
             const effectivelyOpen = vacancyIsEffectivelyOpen(v);
             return `
-      <div class="vacancy-card${!effectivelyOpen ? ' vacancy-card-closed' : ''}" id="vacancy-${v.id}">
+      <div class="vacancy-card${!effectivelyOpen ? ' vacancy-card-closed' : ''} reveal" style="transition-delay:${((i % 6) * 0.08).toFixed(2)}s" id="vacancy-${v.id}">
         <button type="button" class="vacancy-card-head" onclick="toggleVacancyCard('${v.id}')" aria-expanded="false" aria-controls="vacancy-body-${v.id}">
           <span class="vacancy-icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
           <span class="vacancy-card-head-text">
