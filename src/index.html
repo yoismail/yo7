@@ -18144,7 +18144,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.20';
+        const BUILD_VERSION = '2027-01-01.21';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -25123,6 +25123,20 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
         // someone fills the form in, and again (from the same cache) on
         // submit as the actual gate, in case they submit without blurring
         // (e.g. autofill + Enter).
+        // Reported directly: wanted the actual delivery fee confirmed right
+        // at the point a postcode is validated, not just left to the order
+        // summary panel off to the side. States the real resolved fee for
+        // this address and cart, or why it's already free, then the free-
+        // delivery threshold reminder too (skipped if it's already free,
+        // quoting "free over £70" right after "this is free" reads oddly).
+        function deliveryFeeHintNote(postcode) {
+            const activeCart = activeCheckoutCart();
+            const { fee, freeReason } = resolveDeliveryFee(postcode, activeCart);
+            if (freeReason) return ` ${deliveryFreeReasonText(freeReason)}`;
+            const applicable = applicableFreeDeliveryRule(postcode);
+            const thresholdNote = applicable ? ` Free delivery on orders over ${money(applicable.value)}.` : '';
+            return ` Delivery costs ${money(fee)}.${thresholdNote}`;
+        }
         let lastPostcodeCheck = { value: null, result: null };
         async function checkPostcodeField() {
             const raw = dPostcodeField.value.trim();
@@ -25134,9 +25148,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             if (dPostcodeField.value.trim() !== raw) return null; // field changed mid-check, this result is stale
             if (result.ok === true) {
                 dPostcodeField.value = result.normalized;
-                const applicable = applicableFreeDeliveryRule(result.normalized);
-                const thresholdNote = applicable ? ` Free delivery on orders over ${money(applicable.value)}.` : '';
-                dPostcodeHint.textContent = `Valid postcode, ${deliveryEtaLabel(result.normalized)}.${thresholdNote}`;
+                dPostcodeHint.textContent = `Valid postcode, ${deliveryEtaLabel(result.normalized)}.${deliveryFeeHintNote(result.normalized)}`;
                 dPostcodeHint.className = 'field-hint success';
                 lastPostcodeCheck = { value: result.normalized, result };
             } else if (result.ok === false) {
@@ -25144,9 +25156,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 dPostcodeHint.className = 'field-hint error';
                 lastPostcodeCheck = { value: raw, result };
             } else {
-                const applicable = applicableFreeDeliveryRule(raw);
-                const thresholdNote = applicable ? ` Free delivery on orders over ${money(applicable.value)}.` : '';
-                dPostcodeHint.textContent = `Couldn't fully verify this postcode right now. ${deliveryEtaLabel(raw)}.${thresholdNote}`;
+                dPostcodeHint.textContent = `Couldn't fully verify this postcode right now. ${deliveryEtaLabel(raw)}.${deliveryFeeHintNote(raw)}`;
                 dPostcodeHint.className = 'field-hint checking';
                 lastPostcodeCheck = { value: raw, result };
             }
