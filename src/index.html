@@ -589,6 +589,19 @@
             letter-spacing: -0.005em;
             color: var(--aubergine);
             margin-bottom: 4px;
+            /* Reported directly: the launch announcement needed to catch
+               the eye, not just sit there as more banner text. A slow
+               zoom in and out, anchored on the left so the line doesn't
+               drift as it scales, same idle-attention idea as this
+               banner's own button pulse below but on the headline
+               itself. */
+            display: inline-block;
+            transform-origin: left center;
+            animation: launchBannerHeadingZoom 3s ease-in-out infinite;
+        }
+        @keyframes launchBannerHeadingZoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.045); }
         }
         .launch-banner-text p {
             font-size: 13px;
@@ -645,6 +658,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .launch-banner-tag { animation: none; }
+            .launch-banner-text h2 { animation: none; }
         }
         .launch-banner-dot {
             width: 7px;
@@ -18076,7 +18090,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.8';
+        const BUILD_VERSION = '2027-01-01.9';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
