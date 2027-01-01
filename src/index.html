@@ -4496,7 +4496,14 @@
            page with its own visual language. */
         .toh-package-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            /* auto-fit, not auto-fill: with fewer packages than fit in a
+               row (reported directly, 4 cards on a wide screen), auto-fill
+               still reserves the remaining columns as empty tracks instead
+               of letting the real cards stretch into that space, leaving
+               them bunched on the left with a blank gap down the right
+               side of the section. auto-fit collapses the empty tracks so
+               the existing cards actually fill the row's width. */
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 20px;
         }
         .toh-package-card {
@@ -18144,7 +18151,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.21';
+        const BUILD_VERSION = '2027-01-01.23';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -21708,13 +21715,18 @@
            switches the strip back to a scrollable layout, so this stays a
            no-op while an admin is managing banners. */
         let advertCarouselTimer = null;
-        // Real press-and-hold state, lives outside startAdvertCarousel so
-        // re-renders (new banners, admin add/remove) don't lose it or
+        // Real press-and-hold / hover state, lives outside startAdvertCarousel
+        // so re-renders (new banners, admin add/remove) don't lose it or
         // stack duplicate listeners - see the bind-once guard below.
-        // :hover can't cover a touch hold (no persistent hover concept
-        // there), so this only needs to track an actual pointer press;
-        // desktop hover is handled separately with a live :hover check,
-        // same reasoning as initLaunchBannerRotator's own isPaused().
+        // Reported directly: the carousel was freezing on load and on every
+        // refresh. A live strip.matches(':hover') check (the previous
+        // approach) reads as true the instant the page paints if the
+        // cursor just happens to already be resting over the carousel, a
+        // likely spot right under the nav, with no mouseenter gesture ever
+        // having fired - it isn't a stale value going uncorrected, the
+        // very first read is already wrong. mouseenter/mouseleave only
+        // ever fire on an actual boundary crossing, so a cursor merely
+        // sitting there from page load never sets this.
         let advertCarouselHeld = false;
         function startAdvertCarousel() {
             clearInterval(advertCarouselTimer);
@@ -21738,11 +21750,21 @@
                 strip.addEventListener('pointerup', () => { advertCarouselHeld = false; });
                 strip.addEventListener('pointercancel', () => { advertCarouselHeld = false; });
                 strip.addEventListener('pointerleave', () => { advertCarouselHeld = false; });
+                // mousemove, not mouseenter/mouseover: the browser
+                // re-synthesizes enter/over (confirmed directly) whenever
+                // this strip's own content is rebuilt while the cursor
+                // happens to already be sitting over it, which happens on
+                // every normal page load (renderAdvertCarousel runs once
+                // from cache, then again once the live fetch resolves) -
+                // that synthetic "enter" was setting this true with no
+                // actual hover gesture, freezing the carousel from the
+                // very first render. mousemove only ever fires from real
+                // cursor motion, never from a DOM rebuild underneath it.
+                strip.addEventListener('mousemove', () => { advertCarouselHeld = true; });
+                strip.addEventListener('mouseleave', () => { advertCarouselHeld = false; });
             }
-            const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
             advertCarouselTimer = setInterval(() => {
                 if (document.hidden || advertCarouselHeld) return;
-                if (hoverCapable && strip.matches(':hover')) return;
                 const next = (current + 1) % slides.length;
                 slides[current].classList.remove('active');
                 slides[next].classList.add('active');
