@@ -18167,7 +18167,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.24';
+        const BUILD_VERSION = '2027-01-01.25';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -31949,7 +31949,12 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
         function syncAddressBarToHash(hash) {
             const clean = hashToCleanPath(hash);
             if (window.location.pathname !== clean || window.location.hash) {
-                history.replaceState(null, '', clean + window.location.search);
+                // Preserves whatever's already in history.state (the navId
+                // route() stamps on each entry for scroll restoration, see
+                // its own comment) rather than wiping it to null - this
+                // runs on every single route() call, so nulling it here
+                // would erase that id the instant it's set.
+                history.replaceState(history.state, '', clean + window.location.search);
             }
         }
         // The reverse direction: browsers only ever remember the real,
@@ -31983,7 +31988,11 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             if (window.location.hash) return;
             const derived = pathToHash(window.location.pathname);
             if (derived) {
-                history.replaceState(null, '', window.location.pathname + window.location.search + derived);
+                // Preserves history.state same as syncAddressBarToHash
+                // above, for the same reason - this is exactly the call
+                // that runs on a real Back/Forward, so nulling it here of
+                // all places would erase the navId the moment it's needed.
+                history.replaceState(history.state, '', window.location.pathname + window.location.search + derived);
             }
         }
         // Back/forward navigation changes location.pathname but never
@@ -32025,13 +32034,32 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
         // is skipped rather than yanking whatever page is now showing
         // back to the top of a route the user already left.
         let routeNavToken = 0;
+        // Restores scroll position when the user comes back via Back/
+        // Forward to a page they'd already scrolled down on (the
+        // homepage's "Shop by Department" section, a shop/category
+        // listing, ...) instead of dropping them at the top and leaving
+        // them to scroll back down by hand. scrollRestoration is already
+        // 'manual' (see above), so nothing does this on its own.
+        //
+        // Every history entry gets its own id stamped onto history.state
+        // the first time it's visited (route() below) - syncAddressBarToHash
+        // and syncHashFromPath already preserve whatever's in history.state
+        // when they rewrite the URL, specifically so this id survives. This
+        // map holds each entry's last scroll position, keyed by that id,
+        // saved right before navigating away from it. A brand new entry
+        // (any fresh navigation, not a Back/Forward) always starts with
+        // null state, which is exactly how route() tells "returning to a
+        // known entry" apart from "genuinely new ground" below.
+        let navIdSeq = 0;
+        let activeNavId = null;
+        const scrollByNavId = new Map();
         // renderPromise is only actually a promise for the handful of
         // route() branches whose render call is itself async (Careers,
         // order history, notifications, admin, ...) - everything else
         // passes a plain function-call return value here (usually
         // undefined), which .then/.finally don't exist on, so this is a
         // deliberate no-op for every synchronous route.
-        function scheduleScrollRestoreAfter(renderPromise, navToken, opts) {
+        function scheduleScrollRestoreAfter(renderPromise, navToken, opts, restoreScrollTo) {
             if (!renderPromise || typeof renderPromise.finally !== 'function') return;
             renderPromise.finally(() => {
                 if (navToken !== routeNavToken) return;
@@ -32039,8 +32067,9 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         if (navToken !== routeNavToken) return;
-                        if (window.scrollY !== 0 || window.scrollX !== 0) {
-                            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                        const target = restoreScrollTo || 0;
+                        if (window.scrollY !== target || window.scrollX !== 0) {
+                            window.scrollTo({ top: target, left: 0, behavior: 'instant' });
                         }
                     });
                 });
@@ -32058,6 +32087,14 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             // would otherwise treat this one-off shortcut as stale and
             // overwrite it.
             if (window.location.hash === '#edit' || window.location.hash === '#/edit') { autoEnterEditMode = true; window.location.hash = '#/admin'; return; }
+            // Remembers where the page being left was scrolled to, keyed
+            // by its own navId (resolved below), so a later Back to this
+            // exact history entry can restore it - see scrollByNavId's own
+            // comment. Skipped for preserveScroll's own same-page
+            // re-renders, which never actually leave this entry.
+            if (!(opts && opts.preserveScroll) && activeNavId !== null) {
+                scrollByNavId.set(activeNavId, window.scrollY);
+            }
             // Dozens of other places in this file call route() with no
             // arguments to just re-render whatever's currently on screen
             // — an async data fetch resolving, an admin-status check
@@ -32078,12 +32115,26 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             const hash = window.location.hash;
             syncAddressBarToHash(hash);
             const myNavToken = ++routeNavToken;
+            // A history entry already stamped with a navId is one the
+            // user's returning to via Back/Forward - a brand new entry,
+            // from any fresh navigation, always starts with null state.
+            // Reuse it so the scroll position saved above under that same
+            // id can be found again; otherwise this is new ground, stamp a
+            // fresh one for next time.
+            const existingNavId = history.state && typeof history.state.navId === 'number' ? history.state.navId : null;
+            const thisNavId = existingNavId !== null ? existingNavId : ++navIdSeq;
+            if (existingNavId === null) {
+                history.replaceState(Object.assign({}, history.state, { navId: thisNavId }), '', location.href);
+            }
+            activeNavId = thisNavId;
+            const restoreScrollTo = existingNavId !== null ? scrollByNavId.get(thisNavId) : undefined;
             // Skipped only when refreshCatalogOnForeground() (see its own
             // comment) re-renders the current page in place to pick up a
             // price/stock change — every other call site is a genuine
-            // navigation, where jumping to the top is exactly right.
+            // navigation, where jumping to the top (or back to a saved
+            // scroll position, restoreScrollTo above) is exactly right.
             if (!(opts && opts.preserveScroll)) {
-                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                window.scrollTo({ top: restoreScrollTo || 0, left: 0, behavior: 'instant' });
             }
             updateActiveNavLink(hash);
             if (!hash.startsWith('#/product/')) clearProductJsonLd();
@@ -32142,7 +32193,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 prefillDeliveryFromLastOrder();
             } else if (hash === '#/order-confirmation') {
                 showView('view-confirm');
-                scheduleScrollRestoreAfter(renderConfirmation(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderConfirmation(), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/login') {
                 showView('view-login');
             } else if (hash === '#/signup') {
@@ -32159,19 +32210,19 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 handleUnsubscribeNewsletter(hash.replace('#/unsubscribe-newsletter/', ''));
             } else if (hash === '#/orders') {
                 showView('view-orders');
-                scheduleScrollRestoreAfter(renderOrderHistory(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderOrderHistory(), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/notifications') {
                 showView('view-notifications');
-                scheduleScrollRestoreAfter(renderNotificationsPage(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderNotificationsPage(), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/refer') {
                 showView('view-refer');
                 renderReferPage();
             } else if (hash === '#/admin' || hash === '#/admin/orders') {
                 showView('view-admin');
-                scheduleScrollRestoreAfter(renderAdminPage(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderAdminPage(), myNavToken, opts, restoreScrollTo);
             } else if (hash.startsWith('#/admin/order/')) {
                 showView('view-admin-order-detail');
-                scheduleScrollRestoreAfter(renderAdminOrderDetail(hash.replace('#/admin/order/', '')), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderAdminOrderDetail(hash.replace('#/admin/order/', '')), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/contact') {
                 showView('view-contact');
                 renderContactPage();
@@ -32183,7 +32234,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 showView('view-work-with-us');
             } else if (hash === '#/careers') {
                 showView('view-careers');
-                scheduleScrollRestoreAfter(renderCareersPage(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderCareersPage(), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/guide') {
                 showView('view-guide');
                 renderFAQ();
@@ -32195,7 +32246,7 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 renderBestSellersPage();
             } else if (hash === '#/buy-again') {
                 showView('view-buy-again');
-                scheduleScrollRestoreAfter(renderBuyAgainPage(), myNavToken, opts);
+                scheduleScrollRestoreAfter(renderBuyAgainPage(), myNavToken, opts, restoreScrollTo);
             } else if (hash === '#/favorites') {
                 showView('view-favorites');
                 renderFavoritesPage();
@@ -32296,8 +32347,9 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             if (!(opts && opts.preserveScroll)) {
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
-                        if (window.scrollY !== 0 || window.scrollX !== 0) {
-                            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                        const target = restoreScrollTo || 0;
+                        if (window.scrollY !== target || window.scrollX !== 0) {
+                            window.scrollTo({ top: target, left: 0, behavior: 'instant' });
                         }
                     });
                 });
