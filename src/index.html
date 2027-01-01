@@ -12155,8 +12155,13 @@
         }
 
         @media (max-width:520px) {
+            /* Reported directly: dropping to a single column here made
+               each card fill the entire screen width at .group-card's
+               3/4 aspect-ratio, reading as one oversized photo rather
+               than a row of category tiles. Keeps the same 2-column
+               layout the 900px tier already uses instead. */
             .cat-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
             }
 
             .product-grid {
@@ -18067,7 +18072,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.5';
+        const BUILD_VERSION = '2027-01-01.6';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
