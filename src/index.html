@@ -4496,7 +4496,14 @@
            page with its own visual language. */
         .toh-package-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            /* auto-fit, not auto-fill: with fewer packages than fit in a
+               row (reported directly, 4 cards on a wide screen), auto-fill
+               still reserves the remaining columns as empty tracks instead
+               of letting the real cards stretch into that space, leaving
+               them bunched on the left with a blank gap down the right
+               side of the section. auto-fit collapses the empty tracks so
+               the existing cards actually fill the row's width. */
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 20px;
         }
         .toh-package-card {
@@ -18144,7 +18151,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.22';
+        const BUILD_VERSION = '2027-01-01.23';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
