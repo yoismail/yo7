@@ -7710,7 +7710,19 @@
         }
 
         @media (max-width: 900px) {
-            .cat-flat-card { flex-basis: 168px; max-width: 168px; aspect-ratio: 2/3; }
+            /* Reported directly: still too tall on mobile even after the
+               sub-category drill-down cards got fixed - a different
+               component (this is the homepage's own Shop by category
+               grid, .cat-flat-card, not .group-card), same symptom. 2/3
+               made sense back when this was a horizontal scroll strip (a
+               narrower, taller tile reads better in a strip), but once it
+               became a wrapping 2-column grid (see
+               .product-grid.cat-flat-scroll's own comment) that ratio just
+               made every tile an elongated column. Matches .group-card's
+               own mobile-only square ratio instead (see that rule's
+               comment), the same reference the report pointed at - desktop
+               keeps the taller 3/4 from the base rule above, unaffected. */
+            .cat-flat-card { flex-basis: 168px; max-width: 168px; aspect-ratio: 1 / 1; }
         }
 
         .cat-nav-strip:active {
@@ -18112,7 +18124,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.11';
+        const BUILD_VERSION = '2027-01-01.12';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
