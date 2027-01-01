@@ -4370,6 +4370,12 @@
             transition: background 0.3s ease, color 0.3s ease;
         }
         .dish-pill .emoji svg { width: 25px; height: 25px; }
+        /* The real seal-mark brings its own filled circle and ring, so
+           layering it on .emoji's own solid-colour circle would just be
+           two concentric circles - drop that background and let the mark
+           fill the whole slot instead. */
+        .dish-pill .emoji:has(.brand-seal-icon) { background: none; }
+        .dish-pill .emoji .brand-seal-icon { width: 52px; height: 52px; }
         .dish-pill-remove {
             display: none;
             position: absolute; top: 10px; right: 10px;
@@ -4426,6 +4432,10 @@
             background: var(--chartreuse); color: var(--aubergine-deep); font-size: 20px;
         }
         .dish-builder-header .emoji svg { width: 21px; height: 21px; }
+        /* Same reasoning as .dish-pill .emoji's own brand-seal-icon rule
+           just above - the real mark carries its own circle and ring. */
+        .dish-builder-header .emoji:has(.brand-seal-icon) { background: none; }
+        .dish-builder-header .emoji .brand-seal-icon { width: 44px; height: 44px; }
         .dish-builder-header h3 { font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--heading); }
         .dish-builder-header span { display: block; font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
         .dish-builder-list { display: flex; flex-direction: column; padding: 8px 28px; margin-bottom: 0; }
@@ -18134,7 +18144,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.16';
+        const BUILD_VERSION = '2027-01-01.17';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -18308,6 +18318,16 @@
         // (cart, category tiles, admin previews) is unrelated and stays as
         // it was. Dish pills are the one exception, see dishIconHTML below.
         const COMING_SOON_LOGO_SVG = '<svg class="thumb-placeholder-logo" aria-hidden="true" viewBox="65 25 875 900" fill="none"><path d="M 889.50,500.00 C 889.50,395.83 777.07,242.31 680.50,187.45 C 583.93,132.59 401.82,118.72 310.00,170.83 C 218.18,222.93 129.50,390.28 129.50,500.00 C 129.50,609.73 218.18,777.07 310.00,829.18 C 401.82,881.28 583.93,867.41 680.50,812.55 C 777.07,757.69 889.50,604.17 889.50,500.00 Z" stroke="var(--chartreuse)" stroke-width="54" stroke-linejoin="round"/><path d="M 376.50 319.50 L 642.50 319.50 L 462.00 737.50" stroke="var(--heading)" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        // The real, full-colour seal-mark (see #seal-mark's own <defs> near
+        // the top of <body>), not the line-art COMING_SOON_LOGO_SVG above -
+        // reported directly: sitting inside .emoji's own solid colour
+        // circle, COMING_SOON_LOGO_SVG's chartreuse ring all but
+        // disappeared against a same-family background, leaving what
+        // looked like a bare "7" rather than the actual logo. The real
+        // mark carries its own filled circle, ring and colours, so it
+        // reads correctly on any background - dishIconHTML's caller drops
+        // .emoji's own background behind it instead of layering two circles.
+        const BRAND_SEAL_ICON_SVG = '<svg class="brand-seal-icon" aria-hidden="true" viewBox="65 25 875 900"><use href="#seal-mark" /></svg>';
         const DEFAULT_DISH_ICON_SVG = '<svg class="glyph-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>';
         // Reported directly, with a screenshot of live dishes that had
         // never had a custom icon picked for them in admin: every one
@@ -18319,7 +18339,7 @@
         // existed without needing a data migration. A dish with its own
         // picked icon (Bowl of rice, Skewer, etc.) is untouched.
         function dishIconHTML(emoji) {
-            return emoji === DEFAULT_DISH_ICON_SVG ? COMING_SOON_LOGO_SVG : emoji;
+            return emoji === DEFAULT_DISH_ICON_SVG ? BRAND_SEAL_ICON_SVG : emoji;
         }
         // A small curated set of on-brand line-art glyphs an admin picks
         // from when adding/editing a dish, instead of typing a raw emoji
