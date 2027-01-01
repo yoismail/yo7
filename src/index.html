@@ -2698,7 +2698,12 @@
            fixed value — .shop-header (and its -story/-contact variants)
            all flip with the theme now, so this needs to flip with them
            too, the same reasoning .pd-delivery-window's own colour swap
-           uses. */
+           uses. Sitewide convention as of the icon consistency pass: every
+           .shop-header page gets one of these, a simple line icon tied to
+           that page's own content, reusing an existing glyph instead of a
+           new one wherever the same concept already appears elsewhere on
+           the site. When adding a new page with a .shop-header, add one
+           here too instead of leaving it bare. */
         .shop-header-watermark {
             position: absolute;
             z-index: 1;
@@ -18107,7 +18112,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.10';
+        const BUILD_VERSION = '2027-01-01.11';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
