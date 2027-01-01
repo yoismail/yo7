@@ -1547,6 +1547,7 @@
             text-decoration: none;
             transition: transform 0.2s ease;
         }
+        [data-theme="dark"] .nav-account { color: var(--ink); }
 
         .nav-account:hover {
             transform: translateY(-2px);
@@ -1597,6 +1598,7 @@
             transition: color 0.2s ease;
             flex-shrink: 0;
         }
+        [data-theme="dark"] .nav-login-link { color: var(--ink); }
         .nav-login-link:hover {
             color: var(--chartreuse-rich);
         }
@@ -2024,6 +2026,7 @@
             flex-shrink: 0;
             transition: transform 0.2s ease;
         }
+        [data-theme="dark"] .nav-hamburger { color: var(--ink); }
         .nav-hamburger:hover {
             transform: translateY(-2px);
         }
@@ -18049,7 +18052,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.2';
+        const BUILD_VERSION = '2027-01-01.3';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
