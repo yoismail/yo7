@@ -550,7 +550,22 @@
             color: var(--aubergine);
             overflow: hidden;
         }
-        .launch-banner.is-visible { display: block; }
+        .launch-banner.is-visible {
+            display: block;
+            /* Reported directly: wanted the banner to be impossible to
+               miss. The headline zoom and button pulse below are both
+               continuous ambient motion, which the eye tunes out after a
+               glance or two - a one-time entrance is what actually catches
+               a first look, so it plays once whenever the banner genuinely
+               appears (classList.toggle's own "already present" no-op
+               means arriving home again while it's still showing doesn't
+               replay it, only a real hidden-to-shown transition does). */
+            animation: launchBannerEnter 0.65s cubic-bezier(.22, 1.4, .36, 1) both;
+        }
+        @keyframes launchBannerEnter {
+            0% { opacity: 0; transform: translateY(-18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
         /* Deliberately kept at full brightness here too (see the comment
            above), but light mode's own cream page background is close
            enough in value to this fill that the banner's edges read as a
@@ -659,6 +674,7 @@
         @media (prefers-reduced-motion: reduce) {
             .launch-banner-tag { animation: none; }
             .launch-banner-text h2 { animation: none; }
+            .launch-banner.is-visible { animation: none; }
         }
         .launch-banner-dot {
             width: 7px;
@@ -18151,7 +18167,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.23';
+        const BUILD_VERSION = '2027-01-01.24';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
