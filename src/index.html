@@ -18124,7 +18124,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.13';
+        const BUILD_VERSION = '2027-01-01.14';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -21659,23 +21659,41 @@
            switches the strip back to a scrollable layout, so this stays a
            no-op while an admin is managing banners. */
         let advertCarouselTimer = null;
+        // Real press-and-hold state, lives outside startAdvertCarousel so
+        // re-renders (new banners, admin add/remove) don't lose it or
+        // stack duplicate listeners - see the bind-once guard below.
+        // :hover can't cover a touch hold (no persistent hover concept
+        // there), so this only needs to track an actual pointer press;
+        // desktop hover is handled separately with a live :hover check,
+        // same reasoning as initLaunchBannerRotator's own isPaused().
+        let advertCarouselHeld = false;
         function startAdvertCarousel() {
             clearInterval(advertCarouselTimer);
             advertCarouselTimer = null;
             if (document.body.classList.contains('edit-mode-on')) return;
+            const strip = document.getElementById('advertCarousel');
             const slides = document.querySelectorAll('#advertCarousel .advert-slide:not(.advert-add-slide)');
             if (!slides.length) return;
             let current = 0;
             slides[0].classList.add('active');
             if (slides.length < 2) return;
-            // Reported directly: 7s (the same interval the hero's own
-            // dormant carousel uses for plain mood photography) wasn't
-            // enough to actually read an advert - these often carry real
-            // promotional text baked into the image itself, not just a
-            // background photo. Longer dwell time here only, the hero's
-            // own carousel is untouched.
+            // Reported directly: wanted to be able to pause on a slide to
+            // finish reading it, on top of the longer 10s dwell time
+            // above - hovering on desktop, holding on touch. Bound once
+            // per strip element (renderAdvertCarousel rebuilds the slides
+            // inside it but not the strip itself), so repeated re-renders
+            // don't pile up duplicate listeners.
+            if (!strip.dataset.pauseBound) {
+                strip.dataset.pauseBound = '1';
+                strip.addEventListener('pointerdown', () => { advertCarouselHeld = true; });
+                strip.addEventListener('pointerup', () => { advertCarouselHeld = false; });
+                strip.addEventListener('pointercancel', () => { advertCarouselHeld = false; });
+                strip.addEventListener('pointerleave', () => { advertCarouselHeld = false; });
+            }
+            const hoverCapable = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
             advertCarouselTimer = setInterval(() => {
-                if (document.hidden) return;
+                if (document.hidden || advertCarouselHeld) return;
+                if (hoverCapable && strip.matches(':hover')) return;
                 const next = (current + 1) % slides.length;
                 slides[current].classList.remove('active');
                 slides[next].classList.add('active');
