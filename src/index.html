@@ -18124,7 +18124,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.12';
+        const BUILD_VERSION = '2027-01-01.13';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -21668,13 +21668,19 @@
             let current = 0;
             slides[0].classList.add('active');
             if (slides.length < 2) return;
+            // Reported directly: 7s (the same interval the hero's own
+            // dormant carousel uses for plain mood photography) wasn't
+            // enough to actually read an advert - these often carry real
+            // promotional text baked into the image itself, not just a
+            // background photo. Longer dwell time here only, the hero's
+            // own carousel is untouched.
             advertCarouselTimer = setInterval(() => {
                 if (document.hidden) return;
                 const next = (current + 1) % slides.length;
                 slides[current].classList.remove('active');
                 slides[next].classList.add('active');
                 current = next;
-            }, 7000);
+            }, 10000);
         }
         async function handleAdvertUpload(input) {
             const file = input.files && input.files[0];
