@@ -589,6 +589,19 @@
             letter-spacing: -0.005em;
             color: var(--aubergine);
             margin-bottom: 4px;
+            /* Reported directly: the launch announcement needed to catch
+               the eye, not just sit there as more banner text. A slow
+               zoom in and out, anchored on the left so the line doesn't
+               drift as it scales, same idle-attention idea as this
+               banner's own button pulse below but on the headline
+               itself. */
+            display: inline-block;
+            transform-origin: left center;
+            animation: launchBannerHeadingZoom 3s ease-in-out infinite;
+        }
+        @keyframes launchBannerHeadingZoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.045); }
         }
         .launch-banner-text p {
             font-size: 13px;
@@ -645,6 +658,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .launch-banner-tag { animation: none; }
+            .launch-banner-text h2 { animation: none; }
         }
         .launch-banner-dot {
             width: 7px;
@@ -2684,7 +2698,12 @@
            fixed value — .shop-header (and its -story/-contact variants)
            all flip with the theme now, so this needs to flip with them
            too, the same reasoning .pd-delivery-window's own colour swap
-           uses. */
+           uses. Sitewide convention as of the icon consistency pass: every
+           .shop-header page gets one of these, a simple line icon tied to
+           that page's own content, reusing an existing glyph instead of a
+           new one wherever the same concept already appears elsewhere on
+           the site. When adding a new page with a .shop-header, add one
+           here too instead of leaving it bare. */
         .shop-header-watermark {
             position: absolute;
             z-index: 1;
@@ -13081,6 +13100,7 @@
     <!-- ================= JOURNAL ARTICLE ================= -->
     <div id="view-journal-post" class="hidden-view">
         <header class="shop-header journal-post-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><path d="M6 17h12"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/blog">Blog</a> &rsaquo; <span id="journalPostCrumb">Article</span></div>
                 <div class="journal-post-meta-top">
@@ -14297,6 +14317,7 @@
     <!-- ================= NEW ARRIVALS (View All) ================= -->
     <div id="view-new-arrivals" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; New In Stock</div>
                 <h1>New In Stock</h1>
@@ -14320,6 +14341,7 @@
     <!-- ================= BEST SELLERS (View All) ================= -->
     <div id="view-best-sellers" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; <span id="bestSellersBreadcrumbLabel">Best Sellers</span></div>
                 <h1 id="bestSellersH1">Best Sellers</h1>
@@ -14346,6 +14368,7 @@
          usefully add directly to it. -->
     <div id="view-buy-again" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Your Usuals</div>
                 <h1>Your usuals</h1>
@@ -14368,6 +14391,7 @@
          when-signed-in data layer). -->
     <div id="view-favorites" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Favorites</div>
                 <h1>Your favorites</h1>
@@ -14398,6 +14422,7 @@
         <header class="shop-header page-header-editable" data-page-header="careers">
             <img class="page-header-bg" alt="" loading="lazy" decoding="async">
             <div class="page-header-scrim"></div>
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><line x1="2" y1="13" x2="22" y2="13"/></svg>
             <label class="card-edit-btn" for="pageHeaderUpload-careers" aria-label="Change Careers header image" title="Change header image">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 <input type="file" accept="image/*" id="pageHeaderUpload-careers" data-page-header-key="careers" onchange="handlePageHeaderImageUpload(this)" style="display:none;">
@@ -14425,6 +14450,7 @@
 
     <div id="view-bundles" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Bundles</div>
                 <h1>Shop by meal</h1>
@@ -14441,6 +14467,7 @@
 
     <div id="view-combos" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="8" y1="16" x2="16" y2="8"/><circle cx="8.7" cy="8.7" r="1.3"/><circle cx="15.3" cy="15.3" r="1.3"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Combo deals</div>
                 <h1>Combo deals</h1>
@@ -14457,6 +14484,7 @@
 
     <div id="view-build-a-dish" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><path d="m4.5 6.5 1 1 2-2"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m4.5 17.5 1 1 2-2"/><line x1="14" y1="6.5" x2="21" y2="6.5"/><line x1="14" y1="17.5" x2="21" y2="17.5"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Build a Dish</div>
                 <h1>Build a Dish</h1>
@@ -14590,6 +14618,7 @@
          which of these two views and nav links are reachable. -->
     <div id="view-wholesale-apply" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V3"/><path d="m9 14 2 2 4-4"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Wholesale</div>
                 <h1>Trade account application</h1>
@@ -14605,6 +14634,7 @@
 
     <div id="view-wholesale" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-8h6v8"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Wholesale</div>
                 <h1>Wholesale store</h1>
@@ -14620,6 +14650,7 @@
 
     <div id="view-special-offers" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Special Offers</div>
                 <h1>Special Offers</h1>
@@ -14862,6 +14893,7 @@
     <!-- ================= ORDER HISTORY ================= -->
     <div id="view-orders" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V3"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Order History</div>
                 <h1>Your orders</h1>
@@ -14898,6 +14930,7 @@
     <!-- ================= NOTIFICATIONS ================= -->
     <div id="view-notifications" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Notifications</div>
                 <h1>Notifications</h1>
@@ -14960,6 +14993,7 @@
     <!-- ================= REFER A FRIEND ================= -->
     <div id="view-refer" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Refer a Friend</div>
                 <h1>Refer a friend</h1>
@@ -15022,6 +15056,7 @@
     <!-- ================= ADMIN ================= -->
     <div id="view-admin" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; Admin</div>
                 <h1>Admin</h1>
@@ -15183,6 +15218,7 @@
     <!-- ================= ADMIN ORDER DETAIL ================= -->
     <div id="view-admin-order-detail" class="hidden-view">
         <header class="shop-header">
+            <svg class="shop-header-watermark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             <div class="wrap">
                 <div class="breadcrumb"><a href="#/">Home</a> &rsaquo; <a href="#/admin">Admin</a> &rsaquo; Order</div>
                 <h1 id="aodTitle">Order</h1>
@@ -18076,7 +18112,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.8';
+        const BUILD_VERSION = '2027-01-01.11';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
