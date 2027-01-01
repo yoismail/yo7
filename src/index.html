@@ -2839,6 +2839,16 @@
             60% { transform: rotate(7deg) scale(1.09); opacity: calc(var(--hero-watermark-op) + 0.1); }
             85% { transform: rotate(2deg) scale(1.03); }
         }
+        /* Reported directly: the mark crowded the hero on a phone screen,
+           its top-right corner colliding with the currency/flag badge
+           right above it. Desktop gets its own repositioned, smaller copy
+           below (see the 901px-up block further down) instead of being
+           hidden outright, since there it has real room to sit as a
+           deliberate background art moment rather than fighting the rest
+           of the header for space. */
+        @media (max-width: 900px) {
+            .hero-watermark { display: none; }
+        }
         @media (prefers-reduced-motion: reduce) {
             .hero-watermark { animation: none; }
         }
@@ -18052,7 +18062,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.3';
+        const BUILD_VERSION = '2027-01-01.4';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
