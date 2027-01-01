@@ -8262,6 +8262,7 @@
             pointer-events: none;
         }
         .thumb-placeholder-emoji .thumb-placeholder-logo { width: 28px; height: 28px; }
+        .cart-thumb .thumb-placeholder-logo { width: 26px; height: 26px; }
         .thumb-placeholder-label {
             font-family: var(--display); font-weight: 600; font-size: 9.5px;
             letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-faint);
@@ -18124,7 +18125,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.14';
+        const BUILD_VERSION = '2027-01-01.15';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -24482,13 +24483,13 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                     // needing to change what's stored in the cart itself.
                     const idx = Number(item.id.split('::')[1]);
                     const liveProduct = getProduct(item.catSlug, idx);
-                    // A plain emoji rather than the full "Photo coming soon"
-                    // placeholder (label and all) used on product cards, this
-                    // thumb is 52px, there's no room for that label to sit
-                    // comfortably.
+                    // Same "Photo coming soon" brand mark product cards fall
+                    // back to when there's no image, for consistency, just
+                    // without its text label: this thumb is 52px, there's no
+                    // room for that label to sit comfortably.
                     const thumbHTML = (liveProduct && liveProduct.image)
                         ? productPhotoHTML(liveProduct, item.name)
-                        : `<span style="font-size:24px;">${item.emoji || DEFAULT_ITEM_ICON_SVG}</span>`;
+                        : COMING_SOON_LOGO_SVG;
                     // Reviews stay scoped to the base product (a review is
                     // about the product, not the specific weight bought), but
                     // the sold count needs to tell weight variants apart — a
