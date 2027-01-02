@@ -5875,6 +5875,10 @@
             background: var(--card-bg); border: 1px solid rgba(var(--border-rgb), 0.14);
             border-radius: 14px; padding: 20px; text-align: left;
             display: flex; flex-direction: column; gap: 10px;
+            /* opacity transition for the grid's own entrance reveal
+               (.cat-tile-reveal), same reasoning as .offer-card's own
+               transition comment. */
+            transition: opacity 0.3s cubic-bezier(.16,.84,.44,1);
         }
         .google-review-card .grc-head { display: flex; align-items: center; gap: 10px; }
         .google-review-card .grc-avatar {
@@ -17186,7 +17190,7 @@
                 return;
             }
             grid.style.display = 'grid';
-            grid.innerHTML = googleReviewsData.reviews.map(r => {
+            grid.innerHTML = googleReviewsData.reviews.map((r, i) => {
                 const rFull = Math.round(r.rating || 0);
                 const rStars = '★★★★★☆☆☆☆☆'.slice(5 - rFull, 10 - rFull);
                 const initial = (r.author_name || 'G').trim().charAt(0).toUpperCase();
@@ -17194,7 +17198,7 @@
                     ? `<img class="grc-avatar" src="${escapeHtml(r.author_photo_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
                     : `<span class="grc-avatar">${escapeHtml(initial)}</span>`;
                 return `
-    <div class="google-review-card">
+    <div class="google-review-card cat-tile-reveal" style="transition-delay:${((i % 6) * 0.05).toFixed(2)}s">
       <div class="grc-head">
         ${avatar}
         <div>
@@ -17206,6 +17210,7 @@
       <div class="grc-text">${escapeHtml(r.text || '')}</div>
     </div>`;
             }).join('');
+            observeContainerReveals(grid, '.cat-tile-reveal');
         }
         async function saveReviewPlatforms() {
             const btn = document.getElementById('reviewPlatformSaveBtn');
@@ -18168,7 +18173,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.33';
+        const BUILD_VERSION = '2027-01-01.34';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
