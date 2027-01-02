@@ -18196,7 +18196,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.35';
+        const BUILD_VERSION = '2027-01-01.36';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -28437,16 +28437,15 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             if (notificationsChannel && supabaseClient) supabaseClient.removeChannel(notificationsChannel);
             notificationsChannel = null;
         }
-        // lastOrder only ever lives in memory, so a refresh of this exact
-        // page (easy to do by accident right after paying, e.g. a
-        // pull-to-refresh on mobile) wiped it and showed "No recent order
-        // found" even though the order itself was created successfully.
         // Reverses the exact "${address}, ${town} ${postcode}" format
         // finishOrderAfterPayment/confirm-order always write, using the
         // separately-stored delivery_postcode to strip that part off
         // first — reliable specifically because this app is the only
-        // thing that ever writes an orders row in that shape.
-        function orderRowToLastOrder(row) {
+        // thing that ever writes an orders row in that shape. Shared by
+        // orderRowToLastOrder() and invoiceOrderFromDbRow(), both of which
+        // otherwise need to turn that single combined column back into
+        // separate address/town/postcode fields for display.
+        function splitDeliveryAddressRow(row) {
             const postcode = row.delivery_postcode || '';
             let address = row.delivery_address || '';
             if (postcode && address.endsWith(postcode)) {
@@ -28458,6 +28457,14 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 town = address.slice(commaIdx + 1).trim();
                 address = address.slice(0, commaIdx).trim();
             }
+            return { address, town, postcode };
+        }
+        // lastOrder only ever lives in memory, so a refresh of this exact
+        // page (easy to do by accident right after paying, e.g. a
+        // pull-to-refresh on mobile) wiped it and showed "No recent order
+        // found" even though the order itself was created successfully.
+        function orderRowToLastOrder(row) {
+            const { address, town, postcode } = splitDeliveryAddressRow(row);
             return {
                 number: row.order_number,
                 date: new Date(row.created_at),
@@ -29067,11 +29074,12 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
         // shape buildInvoicePdfBlob() expects, the same shape lastOrder has
         // right after checkout. delivery_address is already one combined
         // string on the DB row (not separate address/town like checkout's
-        // live deliveryInfo), so it's passed through as-is with town left
-        // blank rather than duplicated — postcode has its own column
-        // (delivery_postcode) specifically so the local/standard delivery
-        // label stays correct here too, not just on the live checkout page.
+        // live deliveryInfo), so splitDeliveryAddressRow() (same helper
+        // orderRowToLastOrder() uses) splits it back into address/town
+        // before buildInvoicePdfBlob() appends delivery_postcode itself,
+        // otherwise the postcode would print twice on the invoice.
         function invoiceOrderFromDbRow(order) {
+            const { address, town, postcode } = splitDeliveryAddressRow(order);
             return {
                 number: order.order_number || ('YO7-' + order.id.slice(0, 8).toUpperCase()),
                 date: new Date(order.created_at),
@@ -29084,9 +29092,9 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
                 total: order.total || 0,
                 delivery_info: {
                     name: order.delivery_name || '',
-                    address: order.delivery_address || '',
-                    town: '',
-                    postcode: order.delivery_postcode || '',
+                    address,
+                    town,
+                    postcode,
                     phone: order.delivery_phone || '',
                 },
                 fulfilment: order.fulfilment_method,
