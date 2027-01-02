@@ -11539,6 +11539,29 @@
                 var(--page-bg);
         }
         .order-history-list { display: flex; flex-direction: column; gap: 22px; }
+        /* Large at-a-glance count of orders placed, running down from the
+           customer's own total on their most recent order to 1 on their
+           oldest, aligned flex-start (not center) since .order-card can
+           grow to several lines tall. */
+        .order-history-row { display: flex; align-items: flex-start; gap: 16px; }
+        .order-history-index {
+            flex-shrink: 0;
+            width: 56px;
+            text-align: center;
+            font-family: var(--display);
+            font-weight: 800;
+            font-size: clamp(36px, 5vw, 52px);
+            line-height: 1;
+            color: rgba(var(--border-rgb), 0.22);
+            letter-spacing: -0.02em;
+            padding-top: 4px;
+            user-select: none;
+        }
+        .order-history-row .order-card { flex: 1; min-width: 0; }
+        @media (max-width: 520px) {
+            .order-history-index { width: 40px; font-size: clamp(26px, 9vw, 36px); }
+            .order-history-row { gap: 10px; }
+        }
         .order-history-empty, .order-history-loading, .order-history-error {
             text-align: center; padding: 70px 20px; color: var(--text-muted); font-size: 14.5px;
         }
@@ -18173,7 +18196,7 @@
         // now (push to main -> regenerate-pages.yml -> Cloudflare), but
         // this still earns its place: a commit hash alone doesn't tell a
         // non-technical admin anything, where this date-coded string does.
-        const BUILD_VERSION = '2027-01-01.34';
+        const BUILD_VERSION = '2027-01-01.35';
 
         /* ================= HELPERS ================= */
         // Currency selector state. selectedCurrency is the customer's own
@@ -26227,7 +26250,8 @@ Serve the three together, rice in the centre, chicken and plantain alongside, an
             }
             orderHistoryCache = {};
             data.forEach(o => { orderHistoryCache[o.id] = o; });
-            el.innerHTML = data.map(o => orderHistoryRowHTML(o)).join('');
+            const total = data.length;
+            el.innerHTML = data.map((o, i) => `<div class="order-history-row"><div class="order-history-index">${total - i}</div>${orderHistoryRowHTML(o)}</div>`).join('');
         }
         // Adds a past order's items back to the current basket at today's
         // prices and stock, rather than replaying the historical price
